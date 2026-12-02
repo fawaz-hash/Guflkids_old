@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { categories, site } from '../data/site';
+import { getArticles } from '../lib/format';
+
+const articles = await getArticles();
+const featured = articles.filter((a) => a.data.featured).slice(0, 3);
+const latest = articles.slice(0, 6);
+const counts = Object.fromEntries(categories.map((c) => [c.slug, articles.filter((a) => a.data.category === c.slug).length]));
+---
+<Base>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <span class="tag">منصة عربية للتربية الخاصة</span>
+        <h1>معاً نصنع فرصاً متكافئة لكل طفل</h1>
+        <p class="lead">{site.description}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/articles/">تصفّح المقالات</a>
+          <a class="btn btn-outline" href="/categories/">استكشف الأقسام</a>
+        </div>
+        <form class="hero-search" action="/search/" role="search">
+          <label for="q" class="sr">ابحث في الموقع</label>
+          <input id="q" name="q" type="search" placeholder="ابحث عن موضوع: التوحد، صعوبات التعلم…" />
+          <button class="btn btn-primary" type="submit">بحث</button>
+        </form>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="blob b1">🧩</div>
+        <div class="blob b2">📚</div>
+        <div class="blob b3">💛</div>
+        <div class="blob b4">🏫</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><h2>الأقسام</h2><p>محتوى منظّم حسب نوع الاحتياج</p></div>
+        <a href="/categories/">كل الأقسام ←</a>
+      </div>
+      <div class="grid cats">
+        {categories.map((c) => (
+          <a class="cat" href={`/categories/${c.slug}/`}>
+            <span class="icon" aria-hidden="true">{c.icon}</span>
+            <strong>{c.name}</strong>
+            <span class="meta">{counts[c.slug]} مقال</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {featured.length > 0 && (
+    <section class="section alt">
+      <div class="container">
+        <div class="section-head"><div><h2>مقالات مختارة</h2><p>أبرز ما ننصح بقراءته</p></div></div>
+        <div class="grid">{featured.map((a) => <ArticleCard article={a} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><h2>أحدث المقالات</h2></div>
+        <a href="/articles/">كل المقالات ←</a>
+      </div>
+      <div class="grid">{latest.map((a) => <ArticleCard article={a} />)}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container cta">
+      <div>
+        <h2>هل لديك سؤال أو تجربة تودّ مشاركتها؟</h2>
+        <p>نرحّب بمساهمات الأسر والمختصين، وبأسئلتكم واقتراحاتكم.</p>
+      </div>
+      <a class="btn btn-primary" href="/contact/">تواصل معنا</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { background: linear-gradient(180deg, var(--primary-soft), var(--bg)); padding-block: clamp(48px, 9vw, 110px); }
+  .hero-inner { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
+  .lead { font-size: 1.2rem; color: var(--muted); max-width: 52ch; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-block: 24px; }
+  .hero-search { display: flex; gap: 8px; max-width: 520px; }
+  .hero-search input { border-radius: 999px; padding-inline: 20px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .hero-art { position: relative; aspect-ratio: 1; max-width: 400px; justify-self: center; width: 100%; }
+  .blob { position: absolute; display: grid; place-items: center; font-size: clamp(2rem, 5vw, 3.2rem); border-radius: 40% 60% 55% 45%; box-shadow: var(--shadow); }
+  .b1 { inset: 5% 40% 45% 5%; background: var(--surface); }
+  .b2 { inset: 0 5% 55% 62%; background: var(--accent-soft); border-radius: 50%; }
+  .b3 { inset: 50% 50% 5% 15%; background: var(--accent-soft); }
+  .b4 { inset: 45% 5% 10% 55%; background: var(--surface); }
+  @media (max-width: 860px) { .hero-inner { grid-template-columns: 1fr; } .hero-art { display: none; } }
+
+  .cats { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+  .cat { display: flex; flex-direction: column; gap: 4px; padding: 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); text-decoration: none; color: var(--text); transition: .15s; }
+  .cat:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .icon { font-size: 1.8rem; }
+  .alt { background: var(--surface-2); }
+  .cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--primary); color: var(--primary-ink); padding: clamp(24px, 5vw, 48px); border-radius: 24px; }
+  .cta p { margin: 0; opacity: .9; }
+  .cta .btn { background: var(--primary-ink); color: var(--primary); }
+</style>

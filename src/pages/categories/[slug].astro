@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { categories } from '../../data/site';
+import { getArticles } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return categories.map((cat) => ({
+    params: { slug: cat.slug },
+    props: { cat, items: articles.filter((a) => a.data.category === cat.slug) },
+  }));
+}
+const { cat, items } = Astro.props;
+---
+<Base title={cat.name} description={cat.desc}>
+  <section class="section">
+    <div class="container">
+      <p class="meta"><a href="/categories/">الأقسام</a> /</p>
+      <h1><span aria-hidden="true">{cat.icon}</span> {cat.name}</h1>
+      <p class="muted">{cat.desc}</p>
+      {items.length ? (
+        <div class="grid">{items.map((a) => <ArticleCard article={a} />)}</div>
+      ) : (
+        <p class="notice">لا توجد مقالات في هذا القسم بعد.</p>
+      )}
+    </div>
+  </section>
+</Base>

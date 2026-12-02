@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="بحث" description="ابحث في مقالات أطفال الخليج.">
+  <section class="section">
+    <div class="container">
+      <h1>بحث</h1>
+      <form role="search" class="search" onsubmit="return false">
+        <label for="q" class="sr">كلمات البحث</label>
+        <input id="q" name="q" type="search" placeholder="اكتب كلمة للبحث…" autofocus />
+      </form>
+      <p id="status" class="muted" aria-live="polite"></p>
+      <div id="results" class="grid"></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .search { max-width: 640px; margin-bottom: 16px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+<script>
+  type Item = { url: string; title: string; description: string; category: string; body: string };
+  // توحيد الحروف العربية لتحسين المطابقة (الهمزات، التاء المربوطة، الألف المقصورة، التشكيل)
+  const norm = (s: string) =>
+    s.toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  const input = document.getElementById('q') as HTMLInputElement;
+  const results = document.getElementById('results')!;
+  const status = document.getElementById('status')!;
+  let data: (Item & { hay: string })[] = [];
+
+  function run() {
+    const terms = norm(input.value.trim()).split(/\s+/).filter(Boolean);
+    const url = new URL(location.href);
+    input.value ? url.searchParams.set('q', input.value) : url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+    if (!terms.length) { results.innerHTML = ''; status.textContent = ''; return; }
+    const hits = data.filter((d) => terms.every((t) => d.hay.includes(t)));
+    status.textContent = hits.length ? `${hits.length} نتيجة` : 'لا توجد نتائج مطابقة.';
+    results.innerHTML = hits.map((h) => `
+      <article class="card">
+        <span class="tag">${esc(h.category)}</span>
+        <h3><a href="${h.url}">${esc(h.title)}</a></h3>
+        <p>${esc(h.description)}</p>
+      </article>`).join('');
+  }
+
+  fetch('/search.json').then((r) => r.json()).then((items: Item[]) => {
+    data = items.map((i) => ({ ...i, hay: norm(`${i.title} ${i.description} ${i.category} ${i.body}`) }));
+    input.value = new URLSearchParams(location.search).get('q') ?? '';
+    run();
+  });
+  input.addEventListener('input', run);
+</script>

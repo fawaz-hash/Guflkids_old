@@ -1,0 +1,14 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCategory } from '../data/site';
+import { formatDate } from '../lib/format';
+interface Props { article: CollectionEntry<'articles'> }
+const { article } = Astro.props;
+const cat = getCategory(article.data.category);
+---
+<article class="card">
+  {cat && <a class="tag" href={`/categories/${cat.slug}/`}>{cat.name}</a>}
+  <h3><a href={`/articles/${article.id}/`}>{article.data.title}</a></h3>
+  <p>{article.data.description}</p>
+  <span class="meta">{article.data.author} · <time datetime={article.data.date.toISOString()}>{formatDate(article.data.date)}</time></span>
+</article>

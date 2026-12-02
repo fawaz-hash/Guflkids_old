@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { categories } from '../../data/site';
+import { getArticles } from '../../lib/format';
+const articles = await getArticles();
+---
+<Base title="الأقسام" description="أقسام المحتوى في موقع أطفال الخليج.">
+  <section class="section">
+    <div class="container">
+      <h1>الأقسام</h1>
+      <p class="muted">اختر القسم الذي يهمّك</p>
+      <div class="grid">
+        {categories.map((c) => (
+          <article class="card">
+            <span style="font-size:2rem" aria-hidden="true">{c.icon}</span>
+            <h3><a href={`/categories/${c.slug}/`}>{c.name}</a></h3>
+            <p>{c.desc}</p>
+            <span class="meta">{articles.filter((a) => a.data.category === c.slug).length} مقال</span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

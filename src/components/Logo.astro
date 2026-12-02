@@ -1,0 +1,21 @@
+---
+import { site } from '../data/site';
+---
+<a href="/" class="logo" aria-label={`${site.fullName} — الصفحة الرئيسية`}>
+  <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="19" fill="var(--primary)" />
+    <circle cx="14" cy="15" r="4" fill="var(--primary-ink)" />
+    <circle cx="26" cy="15" r="4" fill="var(--accent)" />
+    <path d="M10 27c3 4 17 4 20 0" stroke="var(--primary-ink)" stroke-width="3" fill="none" stroke-linecap="round" />
+  </svg>
+  <span>
+    <strong>{site.name}</strong>
+    <small>ذوي الاحتياجات الخاصة</small>
+  </span>
+</a>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+  .logo span { display: flex; flex-direction: column; line-height: 1.2; }
+  .logo strong { font-size: 1.2rem; font-weight: 800; }
+  .logo small { font-size: .78rem; color: var(--muted); }
+</style>

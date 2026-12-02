@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { getArticles } from '../../lib/format';
+const articles = await getArticles();
+---
+<Base title="المقالات" description="جميع مقالات أطفال الخليج في التربية الخاصة.">
+  <section class="section">
+    <div class="container">
+      <h1>المقالات</h1>
+      <p class="muted">{articles.length} مقال في جميع الأقسام</p>
+      <div class="grid">{articles.map((a) => <ArticleCard article={a} />)}</div>
+    </div>
+  </section>
+</Base>

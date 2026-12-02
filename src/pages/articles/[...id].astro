@@ -1,0 +1,52 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { getCategory } from '../../data/site';
+import { formatDate, getArticles } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map((article) => ({
+    params: { id: article.id },
+    props: {
+      article,
+      related: articles.filter((a) => a.data.category === article.data.category && a.id !== article.id).slice(0, 3),
+    },
+  }));
+}
+const { article, related } = Astro.props;
+const { Content } = await render(article);
+const cat = getCategory(article.data.category);
+---
+<Base title={article.data.title} description={article.data.description} type="article">
+  <article class="section">
+    <div class="container">
+      <nav class="crumbs meta" aria-label="مسار التنقل">
+        <a href="/">الرئيسية</a> / <a href="/articles/">المقالات</a>
+        {cat && <> / <a href={`/categories/${cat.slug}/`}>{cat.name}</a></>}
+      </nav>
+      <header class="head">
+        <h1>{article.data.title}</h1>
+        <p class="lead muted">{article.data.description}</p>
+        <p class="meta">{article.data.author} · <time datetime={article.data.date.toISOString()}>{formatDate(article.data.date)}</time></p>
+      </header>
+      <div class="prose"><Content /></div>
+    </div>
+  </article>
+  {related.length > 0 && (
+    <section class="section related">
+      <div class="container">
+        <h2>مقالات ذات صلة</h2>
+        <div class="grid">{related.map((a) => <ArticleCard article={a} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+<style>
+  .crumbs { margin-bottom: 16px; }
+  .crumbs a { color: var(--muted); }
+  .head { max-width: 72ch; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 28px; }
+  .lead { font-size: 1.15rem; }
+  .related { background: var(--surface-2); }
+</style>
